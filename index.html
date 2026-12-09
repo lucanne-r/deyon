@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Giliran Kasih Makan Anjing</title>
+<meta name="claude:search" content="Jadwal giliran dua orang bergantian memberi makan anjing setiap 2 hari, dengan daftar centang sudah dibayar. Tema biru dan pink dengan dua karakter anime cewek lucu bergaya chibi. Mirip pet chore tracker atau jadwal piket.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff7fb;--card:#ffffff;--text:#3a3550;--muted:#8b86a0;--blue:#5aa9ff;--blue-soft:#e3f1ff;--pink:#ff7eb6;--pink-soft:#ffe4f0;--line:#eee6f3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1826;--card:#262236;--text:#f1eefb;--muted:#a49fbb;--blue-soft:#203149;--pink-soft:#432238;--line:#38334d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1826;--card:#262236;--text:#f1eefb;--muted:#a49fbb;--blue-soft:#203149;--pink-soft:#432238;--line:#38334d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.4}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center}
+h1{font-size:1.5rem;margin:6px 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.girls{display:flex;justify-content:center;gap:12px;align-items:flex-end}
+.girls svg{width:130px;height:auto}
+.names{display:flex;gap:10px;margin:8px 0 14px}
+.names label{flex:1;font-size:.8rem;font-weight:700;display:block}
+.names input,.cfg input{width:100%;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;margin-top:4px}
+.names label.b input{border-color:var(--blue)}.names label.p input{border-color:var(--pink)}
+.cfg{font-size:.8rem;font-weight:700;margin-bottom:16px}
+.stat{display:flex;gap:10px;margin-bottom:16px}
+.stat div{flex:1;border-radius:14px;padding:8px;text-align:center;font-weight:800;font-size:.85rem}
+.stat .b{background:var(--blue-soft);color:var(--blue)}.stat .p{background:var(--pink-soft);color:var(--pink)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:18px;padding:10px 12px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.item.b{border-left-color:var(--blue)}.item.p{border-left-color:var(--pink)}
+.item.b.done{background:var(--blue-soft);border-color:var(--blue)}
+.item.p.done{background:var(--pink-soft);border-color:var(--pink)}
+.item svg{width:46px;height:auto;flex:none}
+.info{flex:1;min-width:0}
+.who{font-weight:800}
+.item.b .who{color:var(--blue)}.item.p .who{color:var(--pink)}
+.date{font-size:.85rem;color:var(--muted)}
+.badge{font-size:.75rem;font-weight:800;display:none}
+.done .badge{display:block}
+.item.b .badge{color:var(--blue)}.item.p .badge{color:var(--pink)}
+.chk{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;flex:none;color:transparent;font-weight:900}
+.item.b.done .chk{background:var(--blue);border-color:var(--blue);color:#fff}
+.item.p.done .chk{background:var(--pink);border-color:var(--pink);color:#fff}
+.today{box-shadow:0 0 0 3px rgba(255,200,80,.6)}
+button.more{width:100%;padding:12px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--blue),var(--pink));color:#fff;font:inherit;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="girls" id="girls"></div>
+<h1>🐶 Giliran Kasih Makan Anjing</h1>
+<p class="sub">Gantian tiap 2 hari. Tap kartu kalau sudah dibayar ✓</p>
+</header>
+<div class="names">
+<label class="b">Nama (biru)<input id="n0" value="Aku" maxlength="14"></label>
+<label class="p">Nama (pink)<input id="n1" value="Dia" maxlength="14"></label>
+</div>
+<div class="cfg"><label>Mulai giliran pertama (biru)<input type="date" id="start" value="2026-12-10"></label></div>
+<p id="msg" style="display:none;color:var(--pink);font-weight:700;font-size:.85rem"></p>
+<div class="stat"><div class="b" id="s0"></div><div class="p" id="s1"></div></div>
+<div id="list"></div>
+<button class="more" id="more">Tampilkan 10 giliran lagi</button>
+</div>
+<script>
+function girl(hair,dark,eye,bow){
+return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'+
+'<circle cx="16" cy="88" r="13" fill="'+dark+'"/><circle cx="104" cy="88" r="13" fill="'+dark+'"/>'+
+'<ellipse cx="60" cy="68" rx="42" ry="44" fill="'+dark+'"/>'+
+'<rect x="48" y="96" width="24" height="26" rx="8" fill="#ffe3d3"/>'+
+'<circle cx="60" cy="66" r="35" fill="#ffe8da"/>'+
+'<path d="M24 64Q26 24 60 24Q94 24 96 64Q82 42 72 50Q62 36 52 50Q38 42 24 64Z" fill="'+hair+'"/>'+
+'<ellipse cx="45" cy="70" rx="8" ry="10.5" fill="'+eye+'"/><ellipse cx="75" cy="70" rx="8" ry="10.5" fill="'+eye+'"/>'+
+'<ellipse cx="45" cy="72" rx="4.5" ry="6.5" fill="#2a2140"/><ellipse cx="75" cy="72" rx="4.5" ry="6.5" fill="#2a2140"/>'+
+'<circle cx="42.5" cy="66" r="3.2" fill="#fff"/><circle cx="72.5" cy="66" r="3.2" fill="#fff"/>'+
+'<circle cx="47.5" cy="75" r="1.5" fill="#fff"/><circle cx="77.5" cy="75" r="1.5" fill="#fff"/>'+
+'<ellipse cx="35" cy="83" rx="6" ry="3.5" fill="#ff9db8" opacity=".7"/><ellipse cx="85" cy="83" rx="6" ry="3.5" fill="#ff9db8" opacity=".7"/>'+
+'<path d="M54 86Q60 92 66 86" stroke="#c4605f" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+'<path d="M80 26l8-10 4 12zM80 26l-6-8-8 8z" fill="'+bow+'"/><circle cx="80" cy="26" r="4" fill="'+bow+'"/>'+
+'</svg>';}
+var G=[girl('#6bb6ff','#4d92e0','#3b7de0','#ffffff'),girl('#ff8fc2','#ec6aa6','#d6479a','#ffffff')];
+document.getElementById('girls').innerHTML=G[0]+G[1];
+
+var days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var DB_URL='https://deyon-77e18-default-rtdb.asia-southeast1.firebasedatabase.app';
+var count=10,done={},pending=0;
+var BASE=DB_URL.replace(/\/+$/,'');
+function msg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display=t?'block':'none';}
+function db(method,path,body){
+if(!BASE){msg('Isi dulu DB_URL di file index.html dengan alamat Realtime Database.');return Promise.reject();}
+pending++;
+return fetch(BASE+'/days/'+path+'.json',{method:method,body:body===undefined?undefined:JSON.stringify(body)})
+.then(function(r){if(!r.ok)throw 0;msg('');return r.json();})
+.catch(function(e){msg('Gagal terhubung ke database. Cek alamat dan Rules.');throw e;})
+.finally(function(){pending--;});}
+function load(){
+if(pending||document.hidden||!BASE)return;
+db('GET','').then(function(d){
+if(pending)return;
+d=d||{};done=d.done||{};var c=d.cfg||{};
+['n0','n1','start'].forEach(function(id){var el=document.getElementById(id);if(c[id]&&document.activeElement!==el)el.value=c[id];});
+render();}).catch(function(){});}
+function fmt(d){return days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]}
+function name(i){return (document.getElementById('n'+i).value||(i?'Dia':'Aku')).trim()}
+function render(){
+var s=document.getElementById('start').value||'2026-12-10';
+var p=s.split('-'),base=new Date(+p[0],+p[1]-1,+p[2]),now=new Date();now.setHours(0,0,0,0);
+var h='',tot=[0,0];
+for(var i=0;i<count;i++){
+var a=new Date(base);a.setDate(a.getDate()+i*2);
+var b=new Date(a);b.setDate(b.getDate()+1);
+var w=i%2,c=w?'p':'b',k='k'+s.replace(/-/g,'')+'_'+i,d=!!done[k];
+if(d)tot[w]++;
+var cur=now>=a&&now<=b;
+h+='<div class="item '+c+(d?' done':'')+(cur?' today':'')+'" data-k="'+k+'">'+G[w]+
+'<div class="info"><div class="who">'+esc(name(w))+(cur?' · giliran sekarang':'')+'</div>'+
+'<div class="date">'+fmt(a)+' – '+fmt(b)+'</div><div class="badge">✓ Sudah dibayar</div></div>'+
+'<div class="chk">✓</div></div>';}
+document.getElementById('list').innerHTML=h;
+document.getElementById('s0').textContent=esc(name(0))+': '+tot[0]+' lunas';
+document.getElementById('s1').textContent=esc(name(1))+': '+tot[1]+' lunas';
+}
+function esc(t){return t.replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+document.getElementById('list').addEventListener('click',function(e){
+var el=e.target.closest('.item');if(!el)return;
+var k=el.getAttribute('data-k');if(done[k]){delete done[k];db('DELETE','done/'+k).catch(function(){});}else{done[k]=true;db('PUT','done/'+k,true).catch(function(){});}render();});
+document.getElementById('more').onclick=function(){count+=10;render()};
+['n0','n1','start'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){
+render();db('PATCH','cfg',{n0:n0.value,n1:n1.value,start:start.value}).catch(function(){});})});
+render();load();setInterval(load,5000);
+document.addEventListener('visibilitychange',load);
+</script>
+</body>
+</html>
